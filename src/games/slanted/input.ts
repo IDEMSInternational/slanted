@@ -58,7 +58,14 @@ export class SlantedStroke {
 
     if (this.drawn) return { kind: 'set', changes: [this.drawn] };
     if (this.farthest >= START_DISTANCE) return null; // a drag that wasn't a swipe
+    if (!this.startsOnGrid()) return null; // a tap in the margin around the grid
     if (state.slashes[i] === EMPTY) return null;
     return { kind: 'set', changes: [{ x: square.x, y: square.y, slash: EMPTY }] };
+  }
+
+  /** Whether the touch began on the grid itself, not in the margin where the edge clues sit. */
+  private startsOnGrid(): boolean {
+    const { x, y } = this.start;
+    return x >= 0 && y >= 0 && x < this.size.w && y < this.size.h;
   }
 }

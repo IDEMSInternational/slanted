@@ -58,6 +58,25 @@ describe('Slanted swipes', () => {
     expect(tap.finish(drawn)).toEqual({ kind: 'set', changes: [{ x: 2, y: 2, slash: EMPTY }] });
     expect(new SlantedStroke(state, { x: 2.5, y: 2.4 }).finish(state)).toBeNull(); // empty square
   });
+
+  it('ignores taps in the margin around the grid', () => {
+    const { w, h } = state;
+    const drawn = game.applyMove(state, {
+      kind: 'set',
+      changes: [
+        { x: 0, y: 0, slash: FORWARD },
+        { x: w - 1, y: h - 1, slash: BACKSLASH },
+      ],
+    })!;
+    for (const at of [
+      { x: 0.5, y: -0.2 }, // just above
+      { x: -0.2, y: 0.5 }, // just left
+      { x: w - 0.5, y: h + 0.2 }, // just below
+      { x: w + 0.2, y: h - 0.5 }, // just right
+    ]) {
+      expect(new SlantedStroke(drawn, at).finish(drawn)).toBeNull();
+    }
+  });
 });
 
 describe('Slanted thinking mode', () => {

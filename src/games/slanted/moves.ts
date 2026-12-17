@@ -1,3 +1,4 @@
+import { discardThoughts, keepThoughts } from '@studio/engine/thoughts';
 import { EMPTY, Slash } from './grid';
 import { SlantedState, isSolved } from './state';
 
@@ -32,13 +33,10 @@ export function applyMove(state: SlantedState, move: SlantedMove): SlantedState 
       tentative.fill(0);
       break;
     case 'keep-thoughts':
-      if (!tentative.includes(1)) return null;
-      tentative.fill(0);
+      if (!keepThoughts(tentative)) return null;
       break;
     case 'discard-thoughts':
-      if (!tentative.includes(1)) return null;
-      tentative.forEach((t, i) => t && (slashes[i] = EMPTY));
-      tentative.fill(0);
+      if (!discardThoughts(slashes, tentative, EMPTY)) return null;
       break;
     case 'set': {
       let changed = false;

@@ -27,7 +27,9 @@ describe('App', () => {
     expect(element.querySelector('h1')?.textContent).toContain('How to play Slanted');
     expect(element.querySelector('slanted-board svg')).toBeTruthy();
     expect(element.querySelectorAll('.clue').length).toBe(6);
-    expect(element.querySelector('puzzle-splash img')?.getAttribute('src')).toBe('studio/idems-games-logo.jpg');
+    expect(element.querySelector('puzzle-splash img')?.getAttribute('src')).toBe(
+      'studio/idems-games-logo.jpg',
+    );
   });
 
   it('shades the squares that have a line in them, solid or dotted', async () => {
@@ -47,8 +49,36 @@ describe('App', () => {
     session.move({ kind: 'set', changes: [{ x: 0, y: 0, slash: 1 }] });
     session.move({ kind: 'set', changes: [{ x: 1, y: 0, slash: 1, tentative: true }] });
     await fixture.whenStable();
-    const shaded = Array.from(element.querySelectorAll('slanted-board .filled'), (r) => r.getAttribute('x'));
+    const shaded = Array.from(element.querySelectorAll('slanted-board .filled'), (r) =>
+      r.getAttribute('x'),
+    );
     expect(shaded).toEqual(['0.03', '1.03']);
+  });
+
+  it('has a Thinking switch, without Possibilities, whose dotted lines can be discarded', async () => {
+    localStorage.setItem('slanted.tutorialSeen', '1'); // straight to the home page
+    const fixture = TestBed.createComponent(App);
+    const screens = (
+      fixture.componentInstance as unknown as {
+        screens: { openTimed(): void; timed: { move(move: SlantedMove): void } };
+      }
+    ).screens;
+    screens.openTimed();
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const buttons = () => Array.from(element.querySelectorAll('puzzle-thinking button'));
+    expect(element.querySelector('puzzle-switch.possibilities')).toBeNull();
+    expect(buttons()).toEqual([]); // Keep and Discard appear only while thinking
+
+    (element.querySelector('puzzle-switch.thinking input') as HTMLInputElement).click();
+    screens.timed.move({ kind: 'set', changes: [{ x: 1, y: 0, slash: 1, tentative: true }] });
+    await fixture.whenStable();
+    expect(buttons().map((b) => b.textContent?.trim())).toEqual(['Keep', 'Discard']);
+    expect(element.querySelectorAll('slanted-board .filled').length).toBe(1);
+
+    (buttons()[1] as HTMLButtonElement).click(); // Discard
+    await fixture.whenStable();
+    expect(element.querySelectorAll('slanted-board .filled').length).toBe(0);
   });
 
   it('continues the game after a reload, dotted lines and Solve included', () => {

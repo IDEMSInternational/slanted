@@ -14,17 +14,17 @@
         [state]="play.state()"
         [thinking]="thinking()"
         [showMistakes]="play.showMistakes()"
-        (move)="play.move($event)" />
+        (move)="play.move($event)"
+      />
 
-      <div puzzleTools class="thinking">
-        <puzzle-switch [(checked)]="thinking" description="Swipes draw dotted lines, to try out an idea">
-          Thinking
-        </puzzle-switch>
-        @if (thinking() || hasThoughts()) {
-          <button type="button" (click)="resolveThoughts(true)" [disabled]="!hasThoughts()">Keep</button>
-          <button type="button" (click)="resolveThoughts(false)" [disabled]="!hasThoughts()">Discard</button>
-        }
-      </div>
+      <puzzle-thinking
+        puzzleTools
+        [(thinking)]="thinking"
+        [hasThoughts]="hasThoughts()"
+        thinkingDescription="Swipes draw dotted lines, to try out an idea"
+        (keep)="resolveThoughts(true)"
+        (discard)="resolveThoughts(false)"
+      />
     </puzzle-shell>
   } @else {
     <puzzle-home [controls]="s" />
